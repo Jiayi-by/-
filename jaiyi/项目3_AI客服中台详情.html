@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智能运维平台 - UI/UX 项目详情</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Lucide 图标 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- 引入字体：MiSans 为主，Space Grotesk 为英文装饰 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        // 强制中文主体使用 MiSans
+                        sans: ['MiSans', 'Noto Sans SC', 'Inter', 'sans-serif'],
+                        // 仅用于极小号装饰英文
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: { 400: '#38bdf8', 500: '#0ea5e9', 900: '#0c4a6e' },
+                        dark: { bg: '#050505', card: '#111111', border: '#222222' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media (pointer: fine) { 
+            body { cursor: none; } 
+            a, button, .cursor-pointer { cursor: none; } 
+        }
+        
+        body { 
+            background-color: #050505; 
+            color: #e2e8f0; 
+            overflow-x: hidden; 
+            scroll-behavior: smooth; 
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        .glass-nav { 
+            background: rgba(5, 5, 5, 0.6); 
+            backdrop-filter: blur(20px); 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
+        }
+
+        .custom-cursor { 
+            position: fixed; 
+            width: 20px; height: 20px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 50%; 
+            pointer-events: none; 
+            z-index: 9999; 
+            transform: translate(-50%, -50%); 
+            transition: width 0.2s, height 0.2s, background-color 0.2s; 
+            mix-blend-mode: difference; 
+        }
+        .custom-cursor-dot { 
+            position: fixed; 
+            width: 4px; height: 4px; 
+            background: white; 
+            border-radius: 50%; 
+            pointer-events: none; 
+            z-index: 10000; 
+            transform: translate(-50%, -50%); 
+        }
+        .cursor-hover { 
+            width: 60px; height: 60px; 
+            background-color: rgba(255,255,255,1); 
+            border-color: transparent; 
+        }
+
+        .reveal { 
+            opacity: 0; 
+            transform: translateY(40px); 
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); 
+        }
+        .reveal.active { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+
+        #reading-progress { 
+            position: fixed; 
+            top: 0; left: 0; 
+            height: 3px; 
+            background: linear-gradient(90deg, #38bdf8, #0ea5e9); 
+            z-index: 99999; 
+            width: 0%; 
+            transition: width 0.1s; 
+        }
+    </style>
+</head>
+<body class="antialiased font-sans selection:bg-brand-500 selection:text-white">
+
+    <div id="reading-progress"></div>
+    <div class="custom-cursor hidden md:block"></div>
+    <div class="custom-cursor-dot hidden md:block"></div>
+
+    <!-- 导航栏 -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300 h-20">
+        <div class="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
+            <a href="作品集首页.html" class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-10 h-10 bg-white/10 border border-white/20 rounded-xl flex items-center justify-center text-white font-display font-bold text-xl group-hover:bg-white group-hover:text-black transition-all duration-500">
+                    U
+                </div>
+                <span class="font-bold text-white tracking-tight text-xl">主页<span class="text-brand-500 font-display">.</span></span>
+            </a>
+            
+            <a href="作品集首页.html" class="flex items-center gap-2 text-sm font-medium text-white hover:text-brand-400 transition-all px-5 py-2.5 rounded-full border border-white/10 hover:border-brand-500/50 hover:bg-brand-500/10 cursor-pointer">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                返回项目列表 <span class="font-display uppercase tracking-wider text-[10px] opacity-40 ml-1">BACK</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- 项目详情内容区 -->
+    <div id="project-view" class="pt-20">
+        
+        <!-- ================= 详情页头部 Hero ================= -->
+        <div class="relative pt-20 pb-20 md:pt-32 md:pb-32 px-6 border-b border-white/5 overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-brand-900/20 to-transparent z-0"></div>
+            <div class="max-w-5xl mx-auto relative z-10 text-center">
+                <!-- 标签 -->
+                <div class="flex justify-center gap-3 mb-8 reveal">
+                    <span class="px-4 py-1.5 border border-white/20 rounded-full text-xs font-bold text-white tracking-wider backdrop-blur-md bg-white/5">AIOps <span class="font-display opacity-40 ml-1">#1</span></span>
+                    <span class="px-4 py-1.5 border border-white/20 rounded-full text-xs font-bold text-white tracking-wider backdrop-blur-md bg-white/5">服务器监控</span>
+                </div>
+                
+                <!-- 标题与副标题 (纯中文主体) -->
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 reveal tracking-tight">AI 智能运维监控平台</h1>
+                <p class="text-xl text-slate-400 font-light max-w-3xl mx-auto mb-16 reveal">企业级服务器运行状态与自动化排障管理系统</p>
+                
+                <!-- 项目属性卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/10 p-px rounded-2xl overflow-hidden reveal">
+                    <div class="bg-dark-card p-6 flex flex-col items-center justify-center">
+                        <span class="text-slate-400 text-sm font-bold mb-1">负责角色 <span class="font-display text-[10px] uppercase tracking-widest opacity-40 ml-1">ROLE</span></span>
+                        <span class="text-white font-medium mt-1">主导 UI/UX 设计</span>
+                    </div>
+                    <div class="bg-dark-card p-6 flex flex-col items-center justify-center">
+                        <span class="text-slate-400 text-sm font-bold mb-1">项目周期 <span class="font-display text-[10px] uppercase tracking-widest opacity-40 ml-1">TIMELINE</span></span>
+                        <span class="text-white font-medium mt-1">2025年 3月 - 8月</span>
+                    </div>
+                    <div class="bg-dark-card p-6 flex flex-col items-center justify-center">
+                        <span class="text-slate-400 text-sm font-bold mb-1">所属平台 <span class="font-display text-[10px] uppercase tracking-widest opacity-40 ml-1">PLATFORM</span></span>
+                        <span class="text-white font-medium mt-1">Web 端系统</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 大图展示区 ================= -->
+        <div class="max-w-7xl mx-auto px-6 -mt-12 relative z-20 reveal">
+            <div class="rounded-2xl overflow-hidden border border-white/10 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.8)] bg-dark-card min-h-[400px] flex items-center justify-center">
+                <!-- 请替换为你的真实 B端大屏封面图 -->
+                <div class="text-slate-600 font-medium">请替换为：运维大屏或系统首页的高清截图</div>
+                <!-- <img src="你的图片地址.jpg" alt="项目封面" class="w-full h-auto object-cover" /> -->
+            </div>
+        </div>
+
+        <!-- ================= 核心内容区块 ================= -->
+        <div class="max-w-5xl mx-auto px-6 py-24 space-y-32">
+            
+            <!-- 1. 核心数据展示 Metrics -->
+            <section class="reveal">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="border-l border-brand-500 pl-6">
+                        <div class="text-5xl font-display font-bold text-white mb-2">99.99<span class="text-3xl">%</span></div>
+                        <div class="text-slate-400 font-bold tracking-wider text-sm mt-2">系统可用性 <span class="font-display opacity-40 text-xs ml-1">SLA</span></div>
+                    </div>
+                    <div class="border-l border-brand-500 pl-6">
+                        <div class="text-5xl font-display font-bold text-white mb-2">10w<span class="text-3xl">+</span></div>
+                        <div class="text-slate-400 font-bold tracking-wider text-sm mt-2">稳定监控节点 <span class="font-display opacity-40 text-xs ml-1">NODES</span></div>
+                    </div>
+                    <div class="border-l border-brand-500 pl-6">
+                        <div class="text-5xl font-display font-bold text-white mb-2">-60<span class="text-3xl">%</span></div>
+                        <div class="text-slate-400 font-bold tracking-wider text-sm mt-2">平均排障时间 <span class="font-display opacity-40 text-xs ml-1">MTTR ↓</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. 问题定义 Problem Definition -->
+            <section class="reveal">
+                <div class="flex items-center gap-4 mb-12">
+                    <span class="text-brand-500 font-bold tracking-widest text-lg">01</span>
+                    <span class="text-white font-bold text-2xl">业务痛点定义</span>
+                    <span class="font-display uppercase tracking-widest opacity-20 text-xs ml-2 mt-1 hidden md:block">PROBLEM DEFINITION</span>
+                    <div class="h-px bg-white/10 flex-1 ml-4"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-dark-card border border-white/5 p-8 rounded-2xl hover:border-white/20 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-6 text-brand-400">
+                            <i data-lucide="server-crash" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3 tracking-wide">无效告警风暴</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">海量服务器节点在波动时会产生海量无序告警。运维人员经常陷入“告警风暴”，难以在杂音中定位根本原因。</p>
+                    </div>
+                    
+                    <div class="bg-dark-card border border-white/5 p-8 rounded-2xl hover:border-white/20 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-6 text-brand-400">
+                            <i data-lucide="activity" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3 tracking-wide">运行状态黑盒</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">缺乏全局的可视化拓扑与资源消耗看板，服务器的网络瓶颈、CPU/内存的负载情况无法被直观感知。</p>
+                    </div>
+                    
+                    <div class="bg-dark-card border border-white/5 p-8 rounded-2xl hover:border-white/20 transition-colors">
+                        <div class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-6 text-brand-400">
+                            <i data-lucide="terminal" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3 tracking-wide">低效的人工排障</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">传统排障高度依赖运维人员人工通过终端(Terminal)登录服务器查看日志，缺乏智能诊断与自动化修复手段。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 视觉与解决方案展示 Solution & UI -->
+            <section class="reveal">
+                <div class="flex items-center gap-4 mb-12">
+                    <span class="text-brand-500 font-bold tracking-widest text-lg">02</span>
+                    <span class="text-white font-bold text-2xl">解决方案与页面呈现</span>
+                    <span class="font-display uppercase tracking-widest opacity-20 text-xs ml-2 mt-1 hidden md:block">SOLUTION & INTERFACE</span>
+                    <div class="h-px bg-white/10 flex-1 ml-4"></div>
+                </div>
+                
+                <div class="space-y-24">
+                    <!-- 页面展示 1 -->
+                    <div>
+                        <div class="mb-8">
+                            <h3 class="text-2xl font-bold text-white mb-3 tracking-wide">01. 全局状态监控驾驶舱</h3>
+                            <p class="text-slate-400 text-lg">以深色沉浸模式为基调，实时可视化全网服务器集群的 CPU、内存及网络吞吐状态。通过动态微动效强调关键异常节点。</p>
+                        </div>
+                        <div class="rounded-2xl overflow-hidden border border-white/10 p-2 bg-white/5 backdrop-blur aspect-[16/9] flex items-center justify-center">
+                            <!-- 替换真实大图 -->
+                            <span class="text-slate-600">展示图位：全局数据看板 / 3D拓扑图</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 页面展示 2 -->
+                    <div>
+                        <div class="mb-8">
+                            <h3 class="text-2xl font-bold text-white mb-3 tracking-wide">02. AI 智能告警与分析链路</h3>
+                            <p class="text-slate-400 text-lg">利用算法将重复告警进行收敛折叠。同时集成 AI 大模型，自动解析核心报错日志，并在侧边抽屉提供“根因分析”与“一键执行修复脚本”的入口。</p>
+                        </div>
+                        <div class="rounded-2xl overflow-hidden border border-white/10 p-2 bg-white/5 backdrop-blur aspect-[16/9] flex items-center justify-center">
+                            <!-- 替换真实大图 -->
+                            <span class="text-slate-600">展示图位：告警列表界面 + 右侧详情抽屉</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. 设计系统 Design System -->
+            <section class="reveal">
+                <div class="flex items-center gap-4 mb-12">
+                    <span class="text-brand-500 font-bold tracking-widest text-lg">03</span>
+                    <span class="text-white font-bold text-2xl">原子级设计规范</span>
+                    <span class="font-display uppercase tracking-widest opacity-20 text-xs ml-2 mt-1 hidden md:block">DESIGN SYSTEM</span>
+                    <div class="h-px bg-white/10 flex-1 ml-4"></div>
+                </div>
+
+                <div class="bg-dark-card border border-white/5 rounded-3xl p-8 md:p-12">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+                        <!-- 色彩规范 -->
+                        <div>
+                            <h4 class="text-slate-300 font-bold mb-8 tracking-wide flex items-center gap-2 text-lg">
+                                <i data-lucide="palette" class="w-5 h-5 text-brand-500"></i> 系统色彩定义 <span class="font-display opacity-30 text-xs mt-1">COLORS</span>
+                            </h4>
+                            <div class="space-y-5">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 rounded-xl bg-[#0ea5e9] border border-white/10 shadow-[0_0_15px_rgba(14,165,233,0.3)]"></div>
+                                    <div>
+                                        <div class="text-white font-bold">科技主色调</div>
+                                        <div class="text-slate-500 font-mono text-sm uppercase">#0EA5E9 <span class="opacity-50 ml-2">Brand Blue</span></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 rounded-xl bg-[#ef4444] border border-white/10 shadow-[0_0_15px_rgba(239,68,68,0.2)]"></div>
+                                    <div>
+                                        <div class="text-white font-bold">严重告警</div>
+                                        <div class="text-slate-500 font-mono text-sm uppercase">#EF4444 <span class="opacity-50 ml-2">Critical Red</span></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 rounded-xl bg-[#10b981] border border-white/10"></div>
+                                    <div>
+                                        <div class="text-white font-bold">节点健康</div>
+                                        <div class="text-slate-500 font-mono text-sm uppercase">#10B981 <span class="opacity-50 ml-2">Healthy Green</span></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 rounded-xl bg-[#111111] border border-white/20"></div>
+                                    <div>
+                                        <div class="text-white font-bold">深空背景质感</div>
+                                        <div class="text-slate-500 font-mono text-sm uppercase">#111111 <span class="opacity-50 ml-2">Surface Dark</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 排版规范 -->
+                        <div>
+                            <h4 class="text-slate-300 font-bold mb-8 tracking-wide flex items-center gap-2 text-lg">
+                                <i data-lucide="type" class="w-5 h-5 text-brand-500"></i> 排版字体层级 <span class="font-display opacity-30 text-xs mt-1">TYPOGRAPHY</span>
+                            </h4>
+                            <div class="space-y-8">
+                                <div class="border-b border-white/10 pb-5">
+                                    <div class="text-3xl font-bold text-white mb-2">MiSans (小米字体)</div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-slate-400">全局中文界面 / 正文与标题</span>
+                                        <span class="text-slate-500 font-mono">Regular, Medium, Bold</span>
+                                    </div>
+                                </div>
+                                <div class="border-b border-white/10 pb-5">
+                                    <div class="text-2xl font-display font-bold text-white mb-2 tracking-wider">Space Grotesk</div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-slate-400">数据报表数字 / 英文辅助装饰</span>
+                                        <span class="text-slate-500 font-mono">Semibold, Bold</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 底部导航：去往下一个项目 -->
+            <section class="pt-12 reveal">
+                <a href="项目2_SupplyChain详情.html" class="group block border border-white/10 rounded-3xl p-10 hover:bg-white/5 hover:border-brand-500/50 transition-all text-center md:text-left flex flex-col md:flex-row items-center justify-between">
+                    <div>
+                        <div class="text-brand-500 font-bold tracking-widest text-sm mb-3">查看下一个项目 <span class="font-display opacity-40 uppercase text-[10px] ml-1">NEXT PROJECT</span></div>
+                        <h2 class="text-3xl md:text-4xl font-bold text-white group-hover:text-brand-400 transition-colors">全链路商业协同 ERP</h2>
+                    </div>
+                    <div class="mt-6 md:mt-0 w-16 h-16 rounded-full border border-white/20 flex items-center justify-center group-hover:bg-brand-500 group-hover:border-transparent transition-all">
+                        <i data-lucide="arrow-right" class="w-6 h-6 text-white"></i>
+                    </div>
+                </a>
+            </section>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-black py-12 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-slate-500 text-sm">© 2026 UI/UX 设计师作品集. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- 交互脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            
+            const cursor = document.querySelector('.custom-cursor');
+            const dot = document.querySelector('.custom-cursor-dot');
+            
+            if (cursor && dot) {
+                window.addEventListener('mousemove', (e) => {
+                    cursor.style.left = e.clientX + 'px';
+                    cursor.style.top = e.clientY + 'px';
+                    dot.style.left = e.clientX + 'px';
+                    dot.style.top = e.clientY + 'px';
+                });
+
+                document.querySelectorAll('a, button, .cursor-pointer').forEach(el => {
+                    el.addEventListener('mouseenter', () => cursor.classList.add('cursor-hover'));
+                    el.addEventListener('mouseleave', () => cursor.classList.remove('cursor-hover'));
+                });
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+            
+            document.querySelectorAll('.reveal').forEach(el => {
+                observer.observe(el);
+            });
+
+            window.addEventListener('scroll', () => {
+                const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrolled = (winScroll / height) * 100;
+                const progressBar = document.getElementById('reading-progress');
+                if (progressBar) {
+                    progressBar.style.width = scrolled + '%';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
